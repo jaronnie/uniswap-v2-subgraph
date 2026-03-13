@@ -1,0 +1,19 @@
+FROM node:18-bookworm-slim
+
+WORKDIR /app
+
+# 安装基础工具
+RUN apt-get update && apt-get install -y \
+    git \
+    python3 \
+    make \
+    g++ \
+    && rm -rf /var/lib/apt/lists/*
+
+# 安装 Graph CLI (使用旧版本避免 immutable 要求)
+RUN npm install -g @graphprotocol/graph-cli@0.56.0
+
+# 设置工作目录
+WORKDIR /subgraph
+
+CMD ["graph"]

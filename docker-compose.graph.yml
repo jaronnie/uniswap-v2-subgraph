@@ -1,0 +1,91 @@
+services:
+  # The Graph Node
+  graph-node:
+    image: graphprotocol/graph-node:latest
+    container_name: ginbase-graph-node
+    ports:
+      - '8000:8000'  # GraphQL HTTP
+      - '8001:8001'  # GraphQL WebSocket
+      - '8020:8020'  # JSON-RPC admin
+      - '8030:8030'  # Internal JSON-RPC
+      - '8040:8040'  # Subgraph indexing
+    depends_on:
+      - graph-postgres
+      - graph-ipfs
+    environment:
+      postgres_host: graph-postgres
+      postgres_user: graph-node
+      postgres_pass: let-me-in
+      postgres_db: graph-node
+      ipfs: 'graph-ipfs:5001'
+      ethereum: 'hardhat:http://hardhat:8545'
+      RUST_LOG: info
+      GRAPH_ALLOW_NON_DETERMINISTIC_FULL_TEXT_SEARCH: 'true'
+      GRAPH_KILL_IF_UNRESPONSIVE_AFTER_SECS: '60'
+      GRAPH_ETHEREUM_MAX_BLOCK_RANGE_SIZE: '500'
+      GRAPH_ETHEREUM_BLOCK_BATCH_SIZE: '10'
+      GRAPH_LOG: info
+      ETHEREUM_GAS_ALLOWED: '15000000'
+      GRAPH_ETHEREUM_GAS: '15000000'
+    networks:
+      - ginbase-net
+    restart: unless-stopped
+
+  # PostgreSQL for Graph Node
+  graph-postgres:
+    image: postgres:14-alpine
+    container_name: ginbase-graph-postgres
+    ports:
+      - '5435:5432'
+    environment:
+      POSTGRES_USER: graph-node
+      POSTGRES_PASSWORD: let-me-in
+      POSTGRES_DB: graph-node
+      POSTGRES_INITDB_ARGS: '-E UTF8 --locale=C'
+    volumes:
+      - graph-postgres-data:/var/lib/postgresql/data
+    networks:
+      - ginbase-net
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U graph-node']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # IPFS for Graph Node
+  graph-ipfs:
+    image: ipfs/kubo:v0.27.0
+    container_name: ginbase-graph-ipfs
+    ports:
+      - '5001:5001'  # API
+    volumes:
+      - graph-ipfs-data:/data/ipfs
+    environment:
+      IPFS_PROFILE: server
+    networks:
+      - ginbase-net
+
+  # Graph CLI for deploying subgraphs
+  graph-cli:
+    build:
+      context: .
+      dockerfile: Dockerfile.graph
+    container_name: ginbase-graph-cli
+    volumes:
+      - ./subgraph:/subgraph
+      - ./artifacts:/artifacts:ro
+    environment:
+      - GRAPH_NODE=http://graph-node:8020
+      - IPFS_NODE=http://graph-ipfs:5001
+    networks:
+      - ginbase-net
+    profiles:
+      - cli
+
+networks:
+  ginbase-net:
+    driver: bridge
+
+volumes:
+  graph-postgres-data:
+  graph-ipfs-data:

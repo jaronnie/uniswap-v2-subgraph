@@ -1,0 +1,21 @@
+{
+  "name": "uniswap-v2-subgraph",
+  "version": "1.0.0",
+  "description": "Uniswap V2 Core with The Graph subgraph for local development",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "deploy:local": "hardhat run scripts/deploy.js --network localhost",
+    "node": "hardhat node",
+    "accounts": "node scripts/show-accounts.js",
+    "test:subgraph": "hardhat run scripts/test-subgraph.js --network localhost"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^4.0.0",
+    "hardhat": "^2.19.0",
+    "dotenv": "^16.3.1"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "^5.0.0"
+  }
+}

@@ -1,0 +1,35 @@
+services:
+  # Hardhat 本地节点（包含自动部署的合约）
+  hardhat:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: contract-hardhat
+    ports:
+      - "8545:8545"
+    volumes:
+      # 挂载 contracts 目录实现热重载
+      - ./contracts:/app/contracts:ro
+      - ./scripts:/app/scripts:ro
+      - ./test:/app/test:ro
+      # 持久化部署信息
+      - ./deployments:/app/deployments
+    environment:
+      - HARDHAT_NETWORK=hardhat
+      - DEPLOYER_PRIVATE_KEY=0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
+    networks:
+      - ginbase-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "npx", "hardhat", "console", "--eval", "1+1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  ginbase-net:
+    driver: bridge
+
+volumes:
+  deployments:
