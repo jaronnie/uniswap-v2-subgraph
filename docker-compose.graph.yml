@@ -2,7 +2,7 @@ services:
   # The Graph Node
   graph-node:
     image: graphprotocol/graph-node:latest
-    container_name: ginbase-graph-node
+    container_name: uniswap-v2-graph-node
     ports:
       - '8000:8000'  # GraphQL HTTP
       - '8001:8001'  # GraphQL WebSocket
@@ -28,13 +28,13 @@ services:
       ETHEREUM_GAS_ALLOWED: '15000000'
       GRAPH_ETHEREUM_GAS: '15000000'
     networks:
-      - ginbase-net
+      - uniswap-v2-net
     restart: unless-stopped
 
   # PostgreSQL for Graph Node
   graph-postgres:
     image: postgres:14-alpine
-    container_name: ginbase-graph-postgres
+    container_name: uniswap-v2-graph-postgres
     ports:
       - '5435:5432'
     environment:
@@ -45,7 +45,7 @@ services:
     volumes:
       - graph-postgres-data:/var/lib/postgresql/data
     networks:
-      - ginbase-net
+      - uniswap-v2-net
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U graph-node']
       interval: 10s
@@ -55,7 +55,7 @@ services:
   # IPFS for Graph Node
   graph-ipfs:
     image: ipfs/kubo:v0.27.0
-    container_name: ginbase-graph-ipfs
+    container_name: uniswap-v2-graph-ipfs
     ports:
       - '5001:5001'  # API
     volumes:
@@ -63,14 +63,14 @@ services:
     environment:
       IPFS_PROFILE: server
     networks:
-      - ginbase-net
+      - uniswap-v2-net
 
   # Graph CLI for deploying subgraphs
   graph-cli:
     build:
       context: .
       dockerfile: Dockerfile.graph
-    container_name: ginbase-graph-cli
+    container_name: uniswap-v2-graph-cli
     volumes:
       - ./subgraph:/subgraph
       - ./artifacts:/artifacts:ro
@@ -78,12 +78,12 @@ services:
       - GRAPH_NODE=http://graph-node:8020
       - IPFS_NODE=http://graph-ipfs:5001
     networks:
-      - ginbase-net
+      - uniswap-v2-net
     profiles:
       - cli
 
 networks:
-  ginbase-net:
+  uniswap-v2-net:
     driver: bridge
 
 volumes:

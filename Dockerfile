@@ -29,7 +29,6 @@ COPY --from=builder /app/package*.json ./
 COPY --from=builder /app/hardhat.config.js ./
 COPY --from=builder /app/contracts ./contracts
 COPY --from=builder /app/scripts ./scripts
-COPY --from=builder /app/test ./test
 COPY --from=builder /app/artifacts ./artifacts
 COPY --from=builder /app/cache ./cache
 

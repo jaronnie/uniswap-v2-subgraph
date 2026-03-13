@@ -4,7 +4,7 @@ import {
   Swap as SwapEvent,
   Sync as SyncEvent,
 } from "../generated/templates/UniswapV2Pair/UniswapV2Pair";
-import { Pair, Mint, Burn, Swap, Sync, Transaction, Factory } from "../generated/schema";
+import { Pair, Mint, Burn, Swap, Sync, Transaction, Factory, Token } from "../generated/schema";
 import { ONE_BI, convertTokenToDecimal, convertEthToUSD } from "./utils";
 import { BigInt } from "@graphprotocol/graph-ts";
 
@@ -89,8 +89,14 @@ export function handleSync(event: SyncEvent): void {
   let pair = Pair.load(event.address.toHexString());
   if (pair === null) return;
 
-  let reserve0 = convertTokenToDecimal(event.params.reserve0, 18);
-  let reserve1 = convertTokenToDecimal(event.params.reserve1, 18);
+  // Load tokens to get actual decimals
+  let token0 = Token.load(pair.token0);
+  let token1 = Token.load(pair.token1);
+  if (token0 === null || token1 === null) return;
+
+  // Convert reserves using actual token decimals
+  let reserve0 = convertTokenToDecimal(event.params.reserve0, token0.decimals);
+  let reserve1 = convertTokenToDecimal(event.params.reserve1, token1.decimals);
 
   pair.reserve0 = reserve0;
   pair.reserve1 = reserve1;

@@ -18,7 +18,7 @@ services:
       - HARDHAT_NETWORK=hardhat
       - DEPLOYER_PRIVATE_KEY=0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80
     networks:
-      - ginbase-net
+      - uniswap-v2-net
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "npx", "hardhat", "console", "--eval", "1+1"]
@@ -28,7 +28,7 @@ services:
       start_period: 40s
 
 networks:
-  ginbase-net:
+  uniswap-v2-net:
     driver: bridge
 
 volumes:

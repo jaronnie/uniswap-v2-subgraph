@@ -1,4 +1,4 @@
-.PHONY: help build up down restart logs clean test compile accounts graph-up graph-down graph-logs graph-deploy graph-redeploy graph-test test-create-pair test-add-liquidity test-swap query-subgraph
+.PHONY: help build up down restart logs clean test compile accounts graph-up graph-down graph-logs graph-deploy graph-redeploy graph-test test-create-pair test-add-liquidity test-swap query-subgraph query-reserves
 
 help:
 	@echo "🚀 Uniswap V2 Subgraph - Makefile Commands"
@@ -35,12 +35,14 @@ help:
 	@echo "  test-add-liquidity - Add liquidity to pair"
 	@echo "  test-swap          - Execute token swap"
 	@echo "  query-subgraph     - Query subgraph data"
+	@echo "  query-reserves     - Query pair reserves directly"
 	@echo ""
 	@echo "Examples:"
 	@echo "  ./start.sh           # Start complete environment"
-	@echo "  make test-create-pair # Create USDT/USDC pair"
+	@echo "  make test-create-pair # Create USDT/SOL pair"
 	@echo "  make test-add-liquidity # Add liquidity"
 	@echo "  make test-swap       # Test token swap"
+	@echo "  make query-reserves  # Query pair reserves"
 	@echo "  make query-subgraph  # Query indexed data"
 	@echo "  ./stop.sh            # Stop all services"
 	@echo ""
@@ -73,7 +75,7 @@ logs:
 clean:
 	@echo "🧹 Cleaning containers and images..."
 	docker-compose down -v
-	docker rmi ginbase-contracts 2>/dev/null || true
+	docker rmi uniswap-v2-contracts 2>/dev/null || true
 	@echo "✅ Clean complete"
 
 test:
@@ -183,3 +185,7 @@ test-swap:
 query-subgraph:
 	@echo "🔍 Querying subgraph data..."
 	@node scripts/query-subgraph.js
+
+query-reserves:
+	@echo "🔍 Querying pair reserves..."
+	@docker exec contract-hardhat npx hardhat run scripts/query-reserves.js --network localhost
